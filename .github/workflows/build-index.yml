@@ -105,9 +105,11 @@ jobs:
           index = json.loads(pathlib.Path("index.json").read_text())
           ids = [t["id"] for t in packs.get("themes", [])]
           assert ids == [t["id"] for t in index.get("themes", [])], "index.json themes differ from packs.json"
+          idx_themes = {t["id"]: t for t in index.get("themes", [])}
           for t in packs.get("themes", []):
               assert re.fullmatch(r"[A-Za-z0-9._-]+", t["id"]) and t["id"] not in (".", ".."), f"bad id {t['id']!r}"
               assert t.get("kind") == "theme", f"{t['id']}: kind must be theme"
+              assert idx_themes[t["id"]].get("version") == t.get("version"), f"{t['id']}: index.json version differs from packs.json"
               root = pathlib.Path(t["subdir"]) if "subdir" in t else pathlib.Path(".external") / t["id"]
               m = root / "theme.json"
               assert m.exists() and not m.is_symlink() and m.stat().st_size <= 65536, f"missing or large {m}"
@@ -115,10 +117,13 @@ jobs:
               # The keys GoRex's Parse knows. ambience, mascot, brand and
               # ticker stay allowed: GoRex v0.62 drops them with an
               # unknown-key warning, so the registry ignores them too.
-              keys = {"name", "seeds", "roles", "terminal", "sidebar", "assets",
-                      "metrics", "glass", "shaders", "description",
+              keys = {"name", "version", "seeds", "roles", "terminal", "sidebar", "assets",
+                      "metrics", "glass", "spaceTint", "shaders", "description",
                       "ambience", "mascot", "brand", "ticker"}
               assert set(data) <= keys, f"{m}: unknown keys {set(data) - keys}"
+              if "version" in data:
+                  assert isinstance(data["version"], str) and data["version"].strip(), f"{m}: bad version {data['version']!r}"
+                  assert data["version"] == t.get("version"), f"{m}: version {data['version']!r} != registry {t.get('version')!r}"
               for app, seeds in data.get("seeds", {}).items():
                   assert app in ("light", "dark"), f"{m}: unknown appearance {app}"
                   for k, v in seeds.items():
