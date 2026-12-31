@@ -124,6 +124,16 @@
       "version": "1.0.0",
       "repo": "https://github.com/si-mods/gorex-registry.git",
       "subdir": "exts/gorex-browser"
+    },
+    {
+      "id": "noob-sans",
+      "kind": "extension",
+      "name": "Noob Sans",
+      "description": "UI font pack joining Allo Latin with LXGW 975 Yuan SC Chinese in Regular, Medium, and Bold weights (SIL OFL 1.1, see OFL.txt).",
+      "author": "si-mods",
+      "version": "1.0.0",
+      "repo": "https://github.com/si-mods/gorex-registry.git",
+      "subdir": "exts/noob-sans"
     }
   ]
 }
