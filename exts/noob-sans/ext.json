@@ -1,0 +1,18 @@
+{
+  "id": "noob-sans",
+  "name": "Noob Sans",
+  "version": "1.0.0",
+  "engine": "provider",
+  "api": 1,
+  "fonts": [
+    {
+      "family": "Noob Sans",
+      "files": [
+        "fonts/NoobSans-Regular.ttf",
+        "fonts/NoobSans-Medium.ttf",
+        "fonts/NoobSans-Bold.ttf"
+      ],
+      "targets": ["ui"]
+    }
+  ]
+}

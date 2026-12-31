@@ -164,8 +164,31 @@ jobs:
               assert m.exists() and m.stat().st_size <= 65536, f"missing or large {m}"
               data = json.loads(m.read_text(encoding="utf-8"))
               assert data["id"] == e["id"], f"{m}: id {data['id']!r} != {e['id']!r}"
-              assert data.get("engine") == "webview", f"{m}: unknown engine"
-              assert data.get("panes"), f"{m}: declares no pane kind"
-              assert (root / "index.html").exists(), f"missing index.html in {root}"
+              engine = data.get("engine")
+              assert engine in ("webview", "provider"), f"{m}: unknown engine {engine!r}"
+              if engine == "webview":
+                  assert data.get("panes"), f"{m}: declares no pane kind"
+                  assert (root / "index.html").exists(), f"missing index.html in {root}"
+              else:
+                  for forbidden in ("panes", "slots", "permissions", "commands", "storage"):
+                      assert not data.get(forbidden), f"{m}: provider pack cannot declare {forbidden}"
+                  fonts = data.get("fonts")
+                  assert isinstance(fonts, list) and fonts, f"{m}: provider pack declares no fonts"
+                  seen_families = set()
+                  root_res = root.resolve()
+                  for fd in fonts:
+                      fam = str(fd.get("family", "")).strip()
+                      assert fam and len(fam) <= 80 and not any(ord(c) < 32 or ord(c) == 127 or c in ",\"'" for c in fam), f"{m}: bad font family {fam!r}"
+                      assert fam.lower() not in seen_families, f"{m}: duplicate font family {fam!r}"
+                      seen_families.add(fam.lower())
+                      files = fd.get("files")
+                      assert isinstance(files, list) and 1 <= len(files) <= 16, f"{m}: bad files list for {fam!r}"
+                      assert len(set(files)) == len(files), f"{m}: duplicate font file for {fam!r}"
+                      for fp in files:
+                          assert isinstance(fp, str) and fp and "\\" not in fp and not fp.startswith("/"), f"{m}: bad font path {fp!r}"
+                          p = (root / fp).resolve()
+                          assert p.is_relative_to(root_res) and p.is_file() and p.suffix.lower() in (".ttf", ".otf"), f"{m}: missing or invalid font file {fp!r}"
+                      targets = fd.get("targets") or ["ui"]
+                      assert isinstance(targets, list) and all(t in ("ui", "terminal") for t in targets) and len(set(targets)) == len(targets), f"{m}: bad targets {targets!r}"
           print("Validated", len(ids), "extension(s)")
           PY
